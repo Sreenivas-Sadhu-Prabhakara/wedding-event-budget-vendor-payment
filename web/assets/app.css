@@ -11,12 +11,17 @@
 
 .flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
   border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
-.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
-.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad-text); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok-text); }
 
 .siteline { display: grid; grid-template-columns: 1fr 180px 170px; gap: 14px; align-items: end; margin: 22px 0 0; }
 .siteline .field { margin: 0; }
 .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+/* Status colours as TEXT on tinted cards fall short of 4.5:1; these text
+   shades are pulled toward the ink colour, darker in light, lighter in dark. */
+:root { --ok-text: color-mix(in srgb, var(--ok) 72%, var(--ink)); --warn-text: color-mix(in srgb, var(--warn) 72%, var(--ink));
+  --bad-text: color-mix(in srgb, var(--bad) 80%, var(--ink)); }
 
 /* The kit styles text and number inputs; dates get the same box. */
 input[type=date] { width:100%; font:inherit; font-size:.95rem; padding:10px 12px; border-radius:9px;
@@ -34,22 +39,22 @@ input:disabled { opacity: .55; }
 .counts .c .l { font-size: .74rem; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
 .counts .c .s { font-size: .78rem; color: var(--ink-2); margin-top: 2px; }
 .counts .c.red { border-left: 3px solid var(--bad); }
-.counts .c.red .n { color: var(--bad); }
+.counts .c.red .n { color: var(--bad-text); }
 .counts .c.amber { border-left: 3px solid var(--warn); }
-.counts .c.amber .n { color: var(--warn); }
+.counts .c.amber .n { color: var(--warn-text); }
 .counts .c.green { border-left: 3px solid var(--ok); }
-.counts .c.green .n { color: var(--ok); }
+.counts .c.green .n { color: var(--ok-text); }
 .counts .c.grey { border-left: 3px solid var(--line-2); }
 
 .chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono);
   font-size: .72rem; padding: 2px 7px; border-radius: 6px; white-space: nowrap;
   border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
 .chip::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--ink-3); }
-.chip.red { color: var(--bad); }
+.chip.red { color: var(--bad-text); }
 .chip.red::before { background: var(--bad); }
-.chip.amber { color: var(--warn); }
+.chip.amber { color: var(--warn-text); }
 .chip.amber::before { background: var(--warn); }
-.chip.green { color: var(--ok); }
+.chip.green { color: var(--ok-text); }
 .chip.green::before { background: var(--ok); }
 
 .verdict { border-radius: var(--radius); border: 1px solid var(--line); padding: 16px 18px; margin: 4px 0 16px; }
@@ -61,7 +66,7 @@ input:disabled { opacity: .55; }
 .verdict .sub { font-size: .88rem; color: var(--ink-2); margin: 4px 0 0; }
 
 .warnlist { margin: 0 0 14px; padding-left: 20px; }
-.warnlist li { font-size: .86rem; color: var(--warn); margin: 3px 0; }
+.warnlist li { font-size: .86rem; color: var(--warn-text); margin: 3px 0; }
 
 /* tables: rows on a desktop, stacked label/value cards on a phone */
 .tablewrap { overflow-x: auto; margin: 0 0 8px; }
@@ -71,8 +76,8 @@ table.stack th { text-align: left; font-size: .72rem; text-transform: uppercase;
 table.stack td { border-bottom: 1px solid var(--line); padding: 8px; vertical-align: top; }
 table.stack .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 table.stack .sub2 { display: block; font-size: .78rem; color: var(--ink-2); }
-table.stack .flag { display: block; font-size: .76rem; color: var(--warn); margin-top: 3px; }
-table.stack .late { color: var(--bad); font-weight: 700; font-size: .8rem; }
+table.stack .flag { display: block; font-size: .76rem; color: var(--warn-text); margin-top: 3px; }
+table.stack .late { color: var(--bad-text); font-weight: 700; font-size: .8rem; }
 table.stack tr.alert td { background: color-mix(in srgb, var(--bad) 5%, transparent); }
 table.stack tr.voided td { color: var(--ink-3); }
 table.stack tr.voided td .main { text-decoration: line-through; }
@@ -80,7 +85,7 @@ table.stack .acts { display: flex; gap: 6px; flex-wrap: wrap; }
 table.stack button { font: inherit; font-size: .76rem; cursor: pointer; padding: 4px 9px; border-radius: 7px;
   border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
 table.stack button:hover { color: var(--ink); border-color: var(--ink-3); }
-table.stack button.danger:hover { color: var(--bad); border-color: var(--bad); }
+table.stack button.danger:hover { color: var(--bad-text); border-color: var(--bad); }
 table.stack .acts input { font: inherit; font-size: .8rem; padding: 4px 6px; border: 1px solid var(--line-2); border-radius: 6px;
   background: var(--surface); color: var(--ink); min-width: 0; width: 12em; }
 ul.slots { list-style: none; margin: 0; padding: 0; }
