@@ -42,6 +42,16 @@ func OpenStore(path string) (*Store, error) {
 	if len(raw) == 0 {
 		return nil, fmt.Errorf("the data file %s is empty: put your backup copy in its place, or delete the file to start a new book", absolute)
 	}
+	// Every file this tool writes has all three lists. "null" or "{}" would
+	// decode without error into an empty book, so it is refused like a cut-off file.
+	var keys map[string]json.RawMessage
+	if json.Unmarshal(raw, &keys) == nil {
+		for _, k := range []string{"events", "lines", "entries"} {
+			if v, ok := keys[k]; !ok || string(v) == "null" {
+				return nil, fmt.Errorf("the data file %s has no %s list, so it is not this tool's book: put your backup copy in its place; nothing has been changed", absolute, k)
+			}
+		}
+	}
 	loaded := &budget.Book{}
 	if err := json.Unmarshal(raw, loaded); err != nil {
 		return nil, fmt.Errorf("the data file %s is damaged or cut off (%v): put your backup copy in its place; nothing has been changed", absolute, err)

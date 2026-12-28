@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"net"
 	"net/http"
 	"strconv"
 	"strings"
@@ -48,6 +49,17 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Referrer-Policy", "no-referrer")
 	w.Header().Set("Cache-Control", "no-store")
+	// Only a loopback name may reach the book: a site that rebinds its own
+	// domain to 127.0.0.1 sends a matching Host and Origin, which the Origin
+	// check alone lets through to read and write it.
+	host := r.Host
+	if h, _, err := net.SplitHostPort(r.Host); err == nil {
+		host = h
+	}
+	if host != "127.0.0.1" && host != "localhost" && host != "::1" && host != "[::1]" {
+		writeError(w, http.StatusForbidden, errors.New("this tool answers only on its loopback address"))
+		return
+	}
 	// A page on another site must not be able to post payments into this book.
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		if origin := r.Header.Get("Origin"); origin != "" && origin != "http://"+r.Host {

@@ -30,7 +30,7 @@ func testServer(t *testing.T) (*Server, string) {
 
 func call(t *testing.T, s *Server, method, url, body string) (int, map[string]any) {
 	t.Helper()
-	req := httptest.NewRequest(method, url, strings.NewReader(body))
+	req := httptest.NewRequest(method, "http://127.0.0.1:20739"+url, strings.NewReader(body))
 	rec := httptest.NewRecorder()
 	s.ServeHTTP(rec, req)
 	var out map[string]any
@@ -93,7 +93,7 @@ func TestRecordingFlowThroughTheAPI(t *testing.T) {
 		t.Fatalf("after restart: %d entries, want 1", entries)
 	}
 
-	req := httptest.NewRequest("GET", "/api/calendar.csv", nil)
+	req := httptest.NewRequest("GET", "http://127.0.0.1:20739/api/calendar.csv", nil)
 	rec := httptest.NewRecorder()
 	s.ServeHTTP(rec, req)
 	if !strings.Contains(rec.Body.String(), "no due date,,,Santos–Reyes wedding,no,Catering,Kusina ni Lola,No due date set,PHP,125000.00,yes") {
@@ -103,12 +103,39 @@ func TestRecordingFlowThroughTheAPI(t *testing.T) {
 
 func TestCrossSiteWritesAreRefused(t *testing.T) {
 	s, _ := testServer(t)
-	req := httptest.NewRequest("PUT", "/api/event", strings.NewReader(`{"name":"x","currency":"INR","taxBasis":"incl"}`))
+	req := httptest.NewRequest("PUT", "http://127.0.0.1:20739/api/event", strings.NewReader(`{"name":"x","currency":"INR","taxBasis":"incl"}`))
 	req.Header.Set("Origin", "http://evil.example")
 	rec := httptest.NewRecorder()
 	s.ServeHTTP(rec, req)
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("cross-site write answered %d", rec.Code)
+	}
+}
+
+// Review: a site that rebinds its domain to 127.0.0.1 sends a Host and an
+// Origin that match each other, so the Origin check alone let it read the
+// whole book and post a bill into it.
+func TestRebindingHostIsRefused(t *testing.T) {
+	s, _ := testServer(t)
+	for _, tc := range []struct{ method, url, body string }{
+		{"GET", "http://evil.example:20739/api/portfolio", ""},
+		{"PUT", "http://evil.example:20739/api/event", `{"name":"x","currency":"INR","taxBasis":"incl"}`},
+	} {
+		req := httptest.NewRequest(tc.method, tc.url, strings.NewReader(tc.body))
+		req.Header.Set("Origin", "http://evil.example:20739")
+		rec := httptest.NewRecorder()
+		s.ServeHTTP(rec, req)
+		if rec.Code != http.StatusForbidden {
+			t.Errorf("%s %s answered %d", tc.method, tc.url, rec.Code)
+		}
+	}
+	for _, host := range []string{"127.0.0.1:20739", "localhost:20739", "[::1]:20739"} {
+		req := httptest.NewRequest("GET", "http://"+host+"/api/state", nil)
+		rec := httptest.NewRecorder()
+		s.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Errorf("loopback %s answered %d", host, rec.Code)
+		}
 	}
 }
 
@@ -123,7 +150,8 @@ func TestBadWindowIsRefused(t *testing.T) {
 
 func TestDamagedDataFileIsRefused(t *testing.T) {
 	dir := t.TempDir()
-	for name, content := range map[string]string{"empty.json": "", "cut.json": `{"events":[{"id":"E1","name":"We`} {
+	for name, content := range map[string]string{"empty.json": "", "cut.json": `{"events":[{"id":"E1","name":"We`,
+		"null.json": "null", "object.json": "{}", "nolists.json": `{"events":null,"lines":null,"entries":null,"seq":3}`} {
 		path := filepath.Join(dir, name)
 		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 			t.Fatal(err)
