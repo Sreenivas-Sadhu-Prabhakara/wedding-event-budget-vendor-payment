@@ -1,0 +1,12 @@
+# the built binary
+/wedding-event-budget-vendor-payment
+/wedding-event-budget-vendor-payment.exe
+
+# the owner's books: event budgets, vendor payments, client money. Never commit them.
+*-data.json
+*-data.json.tmp-*
+payment-calendar*.csv
+
+.tmp/
+.DS_Store
+*.swp

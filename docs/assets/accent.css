@@ -1,0 +1,10 @@
+/* One accent colour for this tool: a deep rose, the colour of a wedding card's
+   ink. --tool fills and borders, --tool-text for type on both surfaces. */
+:root { --tool:#9f1239; --tool-text:#9f1239; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tool:#fb7185; --tool-text:#fda4af; } }
+:root[data-theme="dark"] { --tool:#fb7185; --tool-text:#fda4af; }
+/* The pale dark-theme accent needs dark type on it. */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg button[aria-pressed=true],
+  :root:not([data-theme="light"]) .btn.primary { color:#1f0a10; } }
+:root[data-theme="dark"] .seg button[aria-pressed=true], :root[data-theme="dark"] .btn.primary { color:#1f0a10; }
+@media (max-width: 480px) { .topbar .brand { white-space: normal; font-size: .85rem; line-height: 1.2; min-width: 0; } }

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Wedding &amp; Event Budget + Vendor Payment Tracker · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Event Budget &amp; Vendor Payments <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Tourism &amp; events · India and the Philippines</p>
+    <h1>Event budget and vendor payment tracker</h1>
+    <p class="lede">Every budget line on every event, mapped to its vendor, its contract, its advance and balance due dates. See what falls due, whether client billing has kept up with what you have paid out, and the margin and cash on every running event.</p>
+    <div class="who">
+      <span class="pill">Wedding planners, event managers, banquet coordinators</span>
+      <span class="pill">₹ and ₱ kept apart, never added together</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="event">Event <span class="hint">for the budget and money tabs</span></label>
+      <select id="event"><option value="">No events yet</option></select>
+    </div>
+    <div class="field">
+      <label for="asof">As of <span class="hint">blank means today</span></label>
+      <div class="inp"><input type="date" id="asof"></div>
+    </div>
+    <div class="field">
+      <label for="horizon">Due soon means within</label>
+      <select id="horizon">
+        <option value="7">7 days</option>
+        <option value="14" selected>14 days</option>
+        <option value="30">30 days</option>
+        <option value="60">60 days</option>
+        <option value="90">90 days</option>
+      </select>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="due" aria-pressed="true">Due &amp; overdue</button>
+    <button type="button" data-tab="all" aria-pressed="false">All events</button>
+    <button type="button" data-tab="budget" aria-pressed="false">Event budget</button>
+    <button type="button" data-tab="money" aria-pressed="false">Money in &amp; out</button>
+    <button type="button" data-tab="events" aria-pressed="false">Events &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── payment calendar ───────── -->
+  <section class="card panel" id="panel-due">
+    <h2>What is due to vendors</h2>
+    <div id="due-verdict"></div>
+    <div class="counts" id="due-totals"></div>
+    <div id="due-body"></div>
+    <div class="btnrow">
+      <a class="btn ghost" id="due-csv" href="api/calendar.csv">Download as CSV</a>
+      <button class="btn ghost" type="button" id="due-print">Print</button>
+    </div>
+    <p class="note">Every event is included, closed ones too: a closed event with a balance unpaid is the payment that slips. Payments settle a line's instalments earliest due first. Tax you withheld from a vendor's payment counts toward settling it. An amount with no due date set cannot be warned about, so it is listed on its own rather than left out.</p>
+  </section>
+
+  <!-- ───────── all events ───────── -->
+  <section class="card panel" id="panel-all" hidden>
+    <h2>Margin and cash across running events</h2>
+    <div id="all-totals"></div>
+    <div id="all-body"></div>
+    <p class="note">Totals are per currency: rupee and peso events are never added together. Margin is client price minus expected cost, where expected cost is the contract amount, or the estimate if nothing is signed yet, or what has actually been paid if that is more. A margin marked provisional still has estimates in it.</p>
+  </section>
+
+  <!-- ───────── event budget ───────── -->
+  <section class="card panel" id="panel-budget" hidden>
+    <h2 id="budget-title">Event budget</h2>
+    <div id="budget-summary"></div>
+    <ul class="warnlist" id="budget-warnings"></ul>
+    <div id="budget-lines"></div>
+
+    <h3 class="sub" id="line-form-title">Add a budget line</h3>
+    <form id="line-form" autocomplete="off">
+      <input type="hidden" id="l-id">
+      <div class="row2">
+        <div class="field">
+          <label for="l-category">Category</label>
+          <div class="inp"><input type="text" id="l-category" placeholder="e.g. Decor, Catering, Photography" maxlength="80"></div>
+        </div>
+        <div class="field">
+          <label for="l-vendor">Vendor <span class="hint">pick an existing name to keep one spelling</span></label>
+          <div class="inp"><input type="text" id="l-vendor" list="vendor-list" placeholder="vendor or business name" maxlength="120"></div>
+          <datalist id="vendor-list"></datalist>
+        </div>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="l-nocost"> No vendor cost — your fee, or a package price for the client</label>
+        <label><input type="checkbox" id="l-contracted"> Contract signed with the vendor</label>
+      </div>
+      <div class="row3">
+        <div class="field" id="l-estimate-field">
+          <label for="l-estimate">Estimate <span class="hint" data-cur></span></label>
+          <div class="inp"><input type="text" id="l-estimate" inputmode="decimal" placeholder="1,00,000 or 100,000.00"></div>
+        </div>
+        <div class="field" id="l-contract-field">
+          <label for="l-contract">Contract amount <span class="hint" data-cur></span></label>
+          <div class="inp"><input type="text" id="l-contract" inputmode="decimal" placeholder="as agreed with the vendor"></div>
+        </div>
+        <div class="field">
+          <label for="l-client">Client price <span class="hint" data-cur></span></label>
+          <div class="inp"><input type="text" id="l-client" inputmode="decimal" placeholder="what the client pays for it"></div>
+        </div>
+      </div>
+      <fieldset class="insts" id="l-insts-box">
+        <legend>Payment schedule <span class="hint">advance, part payments, balance</span></legend>
+        <div id="l-insts"></div>
+        <button class="btn ghost small" type="button" id="l-add-inst">Add an instalment</button>
+        <p class="hint">Whatever the instalments do not cover shows as owed with no due date.</p>
+      </fieldset>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="l-save">Save line</button>
+        <button class="btn ghost" type="button" id="l-clear">Clear the form</button>
+      </div>
+      <div id="l-history"></div>
+    </form>
+  </section>
+
+  <!-- ───────── money in and out ───────── -->
+  <section class="card panel" id="panel-money" hidden>
+    <h2 id="money-title">Money in and out</h2>
+    <form id="money-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="m-kind">What happened</label>
+          <select id="m-kind">
+            <option value="vendor_payment">Paid a vendor</option>
+            <option value="client_invoice">Billed the client</option>
+            <option value="client_receipt">Received from the client</option>
+          </select>
+        </div>
+        <div class="field" id="m-line-field">
+          <label for="m-line">Budget line paid</label>
+          <select id="m-line"><option value="">Choose a line</option></select>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="m-date">Date it happened</label>
+          <div class="inp datepick"><input type="date" id="m-date"><button class="btn ghost small" type="button" id="m-today">Today</button></div>
+        </div>
+        <div class="field">
+          <label for="m-amount" id="m-amount-label">Amount paid <span class="hint" data-cur></span></label>
+          <div class="inp"><input type="text" id="m-amount" inputmode="decimal" placeholder="1,00,000 or 100,000.00"></div>
+        </div>
+        <div class="field" id="m-withheld-field">
+          <label for="m-withheld">Tax withheld, if any <span class="hint">TDS / EWT you typed, not worked out</span></label>
+          <div class="inp"><input type="text" id="m-withheld" inputmode="decimal" placeholder="blank if none"></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="m-ref">Reference <span class="hint">UPI / GCash ref, cheque number, invoice number</span></label>
+        <div class="inp"><input type="text" id="m-ref" maxlength="120"></div>
+      </div>
+      <div id="m-confirm" hidden></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Record it</button>
+      </div>
+    </form>
+
+    <h3 class="sub">The money log for this event</h3>
+    <p class="hint">Nothing here can be edited or deleted. A mistake is voided with a reason and recorded again; the voided entry stays, marked.</p>
+    <div id="money-log"></div>
+  </section>
+
+  <!-- ───────── events and data ───────── -->
+  <section class="card panel" id="panel-events" hidden>
+    <h2>Events</h2>
+    <form id="event-form" autocomplete="off">
+      <input type="hidden" id="e-id">
+      <div class="row2">
+        <div class="field">
+          <label for="e-name">Event name</label>
+          <div class="inp"><input type="text" id="e-name" maxlength="120" placeholder="e.g. couple's names and the function"></div>
+        </div>
+        <div class="field">
+          <label for="e-client">Client</label>
+          <div class="inp"><input type="text" id="e-client" maxlength="120" placeholder="who pays you"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="e-date">Event date</label>
+          <div class="inp"><input type="date" id="e-date"></div>
+        </div>
+        <div class="field">
+          <label for="e-currency">Currency <span class="hint">fixed once amounts are entered</span></label>
+          <select id="e-currency">
+            <option value="">Choose</option>
+            <option value="INR">Indian rupee (₹)</option>
+            <option value="PHP">Philippine peso (₱)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="e-tax">Amounts are typed <span class="hint">keep every amount on one basis</span></label>
+          <select id="e-tax">
+            <option value="">Choose</option>
+            <option value="incl">including GST / VAT</option>
+            <option value="excl">excluding GST / VAT</option>
+          </select>
+        </div>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="e-closed"> Event closed (it stays on the calendar while money is open)</label>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="e-save">Save event</button>
+        <button class="btn ghost" type="button" id="e-clear">New event</button>
+      </div>
+    </form>
+    <div id="event-list"></div>
+
+    <h3 class="sub">Your data</h3>
+    <p class="hint">Everything is in one file on this machine, readable only by your user account:</p>
+    <pre id="data-file-full" tabindex="0"></pre>
+    <p class="hint">Back it up by copying that file. This tool has no server and no sync: another phone or laptop cannot see this book, and two copies of the file on two machines will drift apart. Keep one machine as the book.</p>
+  </section>
+
+  <p class="note scope">This tool works out nothing about tax. It does not compute GST, VAT, TDS or withholding: amounts are what you type. It files nothing, sends nothing and connects to nothing.</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

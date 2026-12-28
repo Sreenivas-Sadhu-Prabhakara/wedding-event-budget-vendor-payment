@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Wedding &amp; Event Budget + Vendor Payment Tracker · Open MSME</title>
+<meta name="description" content="A free, offline tool for wedding and event planners in India and the Philippines: budget lines mapped to vendors with contracts, advances and balance due dates, a payment calendar, client billing against actual spend, and live margin and cash across every running event.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Event Budget &amp; Vendor Payments <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Tourism &amp; events · India and the Philippines</p>
+    <h1>Wedding and event budget, with a vendor payment calendar</h1>
+    <p class="lede">A planner runs each event across dozens of vendors, each with an advance, a part payment and a balance on the day. In a spreadsheet the payments slip, client billing drifts away from what has been spent, and the margin is unknown until it is too late. This keeps every line, every payment and every bill in one book, and works the answers out from it.</p>
+    <div class="who">
+      <span class="pill">Wedding planners, event managers, banquet coordinators</span>
+      <span class="pill">₹ and ₱, never added together</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>Budget lines mapped to vendors.</strong> Each event has lines (decor, catering, photography, venue), each with a vendor, an estimate until a contract is signed, the contract amount once it is, the price the client pays for it, and a payment schedule: advance, part payments, balance, each with a due date. Your own fee, or a package price, goes on a <em>no-cost</em> line, so that a cost line someone forgot to price is never mistaken for one that costs nothing.</p>
+    <p><strong>A payment calendar across every event.</strong> What is overdue, what falls due inside the window you choose (7 to 90 days), what is due later, and what is owed with <em>no due date set</em>. Closed events stay on it while a balance is unpaid. It downloads as a CSV and prints.</p>
+    <p><strong>Client billing against actual spend.</strong> Record each bill to the client and each payment from them. Each event shows what is billed, what is received, what the client still owes, what is not yet billed at all, and when you have paid vendors more than you have billed.</p>
+    <p><strong>Live margin and cash.</strong> Margin is client price minus expected cost. It is marked <em>provisional</em> while any line is still an estimate. Cash is what came in from the client minus what went out to vendors, and "cash after due" takes off what is overdue and due soon. One view covers every running event, with totals kept per currency.</p>
+    <p><strong>A money log that cannot be rewritten.</strong> Payments and bills are never edited or deleted. A mistake is voided with a reason and recorded again; the voided entry stays in the log, struck through. Every total is worked out by replaying the log.</p>
+
+    <h2>The ways a tool like this can mislead you, and what this one does about each</h2>
+    <ol>
+      <li><strong>A calendar that reads "nothing due" while money is owed.</strong> The part of a contract no instalment covers, an estimate with no dates, a balance beyond the window, a closed event's unpaid balance: each is listed, never left out. An empty book says it is empty, not "all clear".</li>
+      <li><strong>A balance shown wrong.</strong> Part payments settle instalments earliest-due first. Tax you withheld from a vendor (TDS in India, expanded withholding tax in the Philippines) counts toward settling them. A voided payment stops counting. The totals come out the same whatever order the entries were recorded in. A likely duplicate, or a payment above the contract, is held until you confirm it.</li>
+      <li><strong>A margin that looks good because costs are missing.</strong> Estimate-only lines make the margin provisional. A cost line with no amount is flagged on the budget and on the calendar. A line paid beyond its contract counts what was actually paid.</li>
+      <li><strong>Rupees and pesos added together.</strong> Every event has one currency, fixed once amounts are on it. Totals are kept per currency.</li>
+      <li><strong>Billing drift you cannot see.</strong> Paying vendors ahead of billing, a client paying more than they were billed, and an event you are funding from your own pocket are all stated in words, not left for you to spot.</li>
+      <li><strong>A typed amount read as another number.</strong> A comma is accepted only as a thousands separator (Indian <code>1,00,000</code> or international <code>100,000</code>). <code>1,5</code>, <code>1,00,00</code> and <code>80,50</code> are refused with what you typed. Money is held in whole paise and centavos, never as a binary fraction.</li>
+    </ol>
+
+    <h2>A worked example (made up)</h2>
+    <p>These numbers are invented to show the arithmetic. They are not typical prices. One wedding in rupees, amounts typed including GST, looked at on 29 December 2026 with a 14-day window:</p>
+    <pre tabindex="0">Line          Vendor                Cost basis            Client price   Schedule
+Decor         Phoolwala Decorators  3,00,000 contracted   3,60,000       1,00,000 on 15 Dec · 1,00,000 on 5 Jan · 1,00,000 on 14 Feb
+Catering      Annapoorna Caterers   5,50,000 estimate     6,50,000       none yet
+Photography   Lens &amp; Light          1,20,000 contracted   1,50,000       40,000 on 1 Dec
+Planning fee  (no cost)                    0              2,00,000
+
+Billed to client     5,00,000
+Received             4,90,000  + 10,000 tax the client withheld
+Paid Decor             98,000  +  2,000 TDS withheld
+Paid Photography       40,000</pre>
+    <p>The tool's answer, checked by hand:</p>
+    <pre tabindex="0">Client price   3,60,000 + 6,50,000 + 1,50,000 + 2,00,000      = 13,60,000
+Expected cost  3,00,000 + 5,50,000 + 1,20,000                 =  9,70,000
+Margin         13,60,000 − 9,70,000 = 3,90,000, 28.7%, provisional (catering is an estimate)
+
+Decor advance   98,000 + 2,000 withheld settles the 1,00,000   → paid
+Due by 12 Jan   Decor second part                               1,00,000
+Later           Decor balance                                   1,00,000
+No due date     Catering 5,50,000 + Photography rest 80,000  =  6,30,000
+
+Cash now        4,90,000 − 98,000 − 2,000 − 40,000            =  3,50,000
+Cash after due  3,50,000 − 0 overdue − 1,00,000 due soon      =  2,50,000
+Client owes     5,00,000 − 4,90,000 − 10,000                  =        0</pre>
+    <p>The 2,000 withheld from the decorator counts as settling the advance. It is also money you still owe the tax office, so it comes off your cash too.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre tabindex="0">go build -o wedding-event-budget-vendor-payment .
+./wedding-event-budget-vendor-payment
+# or choose the port and data file
+./wedding-event-budget-vendor-payment -addr 127.0.0.1:8139 -data ~/event-book.json
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It listens on the loopback address only, so nothing on your network can reach it unless you deliberately change <code>-addr</code>.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file at the <code>-data</code> path, shown in the tool. It is written atomically, readable only by your user account. A data file that is empty or cut off is refused at start-up instead of being opened as a new book. There is no server and no sync: the book lives on one machine, and another phone or laptop cannot see it. The tool makes no outbound network connection of any kind.</p>
+
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/caterer-per-plate-cost-quote-engine/">Caterer Per-Plate Cost &amp; Quote Engine</a>: price the catering before it becomes a budget line here.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/group-tour-per-pax-margin-calculator/">Group-Tour Per-Pax Margin Calculator</a>: per-head margin for tour groups.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/itinerary-pdf-quote-builder/">Itinerary-to-PDF Quote Builder</a>: the client-facing quote.</li>
+    </ul>
+
+    <div class="note">
+      <p><strong>This tool works out nothing about tax.</strong> It does not compute GST, VAT, TDS or withholding, and it prints no rate. Tax withheld is whatever you type from your own records. Choose for each event whether its amounts include or exclude GST/VAT, and keep every amount on that basis, or the margin is wrong.</p>
+      <p>It does not raise invoices, file returns, pay anyone or send any message. It knows only what you have typed: a vendor you have not added cannot fall due here, and an amount typed wrongly stays wrong until you void it.</p>
+    </div>
+
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
